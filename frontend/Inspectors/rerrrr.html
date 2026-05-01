@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Madrasty</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --surface2: #f3f4f6;
+            --ink: #1f2937;
+            --ink2: #4b5563;
+            --ink3: #9ca3af;
+            --accent: #667eea;
+            --accent2: #764ba2;
+            --accent-light: #e8eafd;
+            --accent-pale: #f3f4fe;
+            --danger: #c1121f;
+            --danger-light: #fce4e5;
+            --warn: #e07b00;
+            --warn-light: #fff0d6;
+            --border: #e5e7eb;
+            --border2: #d1d5db;
+            --shadow: 0 2px 8px rgba(31,41,55,0.07);
+            --shadow-md: 0 8px 24px rgba(31,41,55,0.10);
+            --shadow-lg: 0 20px 60px rgba(31,41,55,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        .brand {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-dot {
+            width: 8px; height: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 50%;
+        }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .user-chip {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 14px; font-weight: 500; color: var(--ink2);
+        }
+        .user-avatar {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: white;
+        }
+        .logout-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border2);
+            border-radius: 100px;
+            font-size: 14px; font-weight: 500; color: var(--ink2);
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; gap: 6px;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .logout-btn:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+
+        /* LAYOUT */
+        .layout {
+            display: flex; flex: 1;
+            max-width: 1400px; margin: 0 auto;
+            width: 100%; padding: 32px 24px; gap: 28px;
+        }
+
+        /* SIDEBAR */
+        .sidebar { width: 240px; flex-shrink: 0; }
+        .nav-label {
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--ink3); padding: 0 12px;
+            margin-bottom: 8px; margin-top: 20px;
+        }
+        .nav-label:first-child { margin-top: 0; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 500; color: var(--ink2);
+            cursor: pointer; transition: var(--transition);
+            border: 1px solid transparent; user-select: none;
+        }
+        .nav-item:hover { background: var(--surface); color: var(--ink); }
+        .nav-item.active {
+            background: var(--accent-light); color: var(--accent);
+            border-color: rgba(102,126,234,0.2); font-weight: 600;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* MAIN */
+        .main { flex: 1; min-width: 0; }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed; top: 80px; right: 24px;
+            z-index: 999; display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            padding: 14px 20px; border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 500;
+            box-shadow: var(--shadow-md);
+            display: flex; align-items: center; gap: 10px;
+            animation: slideIn 0.3s ease forwards; max-width: 360px;
+        }
+        .toast.success { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(102,126,234,0.3); }
+        .toast.error { background: var(--danger-light); color: var(--danger); border: 1px solid rgba(193,18,31,0.3); }
+        .toast.info { background: var(--warn-light); color: var(--warn); border: 1px solid rgba(224,123,0,0.3); }
+        @keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+        /* SECTIONS */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .section-header {
+            display: flex; align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 28px; gap: 16px;
+        }
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px; color: var(--ink); line-height: 1.2;
+        }
+        .section-subtitle { font-size: 14px; color: var(--ink3); margin-top: 4px; }
+
+        /* CARD */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        /* STATS */
+        .stats-row {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 16px; margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow);
+        }
+        .stat-label {
+            font-size: 12px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 1px; color: var(--ink3); margin-bottom: 8px;
+        }
+        .stat-value { font-family: 'DM Serif Display', serif; font-size: 34px; color: var(--ink); }
+        .stat-sub { font-size: 13px; color: var(--ink3); margin-top: 4px; }
+
+        /* RATING CARDS */
+        .ratings-grid { display: flex; flex-direction: column; gap: 14px; }
+        .rating-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 22px 26px;
+            box-shadow: var(--shadow); transition: var(--transition);
+        }
+        .rating-card:hover { box-shadow: var(--shadow-md); border-color: var(--border2); }
+        .rating-top {
+            display: flex; align-items: center;
+            justify-content: space-between; margin-bottom: 16px;
+        }
+        .school-name { font-size: 17px; font-weight: 700; color: var(--ink); }
+        .school-meta { font-size: 13px; color: var(--ink3); margin-top: 2px; }
+        .avg-badge {
+            display: flex; flex-direction: column; align-items: center;
+            background: var(--accent-pale);
+            border: 1px solid rgba(102,126,234,0.2);
+            border-radius: 12px; padding: 8px 16px;
+        }
+        .avg-num { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--accent); line-height: 1; }
+        .avg-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-top: 2px; }
+        .criteria-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .criteria-chip {
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 12px; background: var(--surface2);
+            border: 1px solid var(--border); border-radius: 100px;
+            font-size: 13px; color: var(--ink2);
+        }
+        .score-pill {
+            font-size: 12px; font-weight: 700; color: white;
+            padding: 2px 8px; border-radius: 100px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+        .score-pill.low { background: var(--danger); }
+        .score-pill.mid { background: var(--warn); }
+        .rating-actions { display: flex; gap: 10px; }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: var(--transition); border: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white; box-shadow: 0 2px 8px rgba(102,126,234,0.3);
+        }
+        .btn-primary:hover { box-shadow: 0 4px 16px rgba(102,126,234,0.4); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--ink2); border: 1px solid var(--border2); }
+        .btn-outline:hover { background: var(--surface2); border-color: var(--ink3); }
+        .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(31,41,55,0.5); backdrop-filter: blur(4px);
+            z-index: 200; display: none;
+            align-items: center; justify-content: center; padding: 24px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--surface); border-radius: 20px; padding: 36px;
+            width: 100%; max-width: 580px;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+            max-height: 90vh; overflow-y: auto;
+        }
+        @keyframes modalIn { from { opacity:0; transform:scale(0.92) translateY(16px); } to { opacity:1; transform:scale(1) translateY(0); } }
+        .modal-title { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 6px; }
+        .modal-subtitle { font-size: 14px; color: var(--ink3); margin-bottom: 28px; }
+
+        /* FORM */
+        .form-group { margin-bottom: 22px; }
+        .form-label {
+            display: block; font-size: 12px; font-weight: 700;
+            color: var(--ink3); margin-bottom: 8px;
+            text-transform: uppercase; letter-spacing: 0.8px;
+        }
+        .form-input, .form-select {
+            width: 100%; padding: 12px 16px;
+            background: var(--surface2); border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px; color: var(--ink);
+            font-family: 'DM Sans', sans-serif; transition: var(--transition);
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none; border-color: var(--accent);
+            background: var(--surface); box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        /* SCHOOL SELECT DROPDOWN */
+        .school-select-wrapper { position: relative; }
+        .school-select-input {
+            width: 100%; padding: 12px 40px 12px 16px;
+            background: var(--surface2); border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 15px; color: var(--ink);
+            font-family: 'DM Sans', sans-serif; transition: var(--transition);
+            cursor: pointer; text-align: left;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; user-select: none;
+        }
+        .school-select-input:hover { border-color: var(--border2); }
+        .school-select-input.open { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+        .school-select-input .placeholder { color: var(--ink3); }
+        .school-select-chevron { width: 18px; height: 18px; color: var(--ink3); flex-shrink: 0; transition: var(--transition); }
+        .school-select-input.open .school-select-chevron { transform: rotate(180deg); }
+        .school-dropdown {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+            background: var(--surface); border: 1.5px solid var(--accent);
+            border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+            z-index: 50; overflow: hidden; display: none;
+        }
+        .school-dropdown.open { display: block; }
+        .school-search-box {
+            padding: 10px 12px; border-bottom: 1px solid var(--border);
+        }
+        .school-search-box input {
+            width: 100%; padding: 8px 12px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; font-size: 14px; color: var(--ink);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .school-search-box input:focus { outline: none; border-color: var(--accent); }
+        .school-options { max-height: 220px; overflow-y: auto; }
+        .school-option {
+            padding: 11px 16px; font-size: 14px; color: var(--ink2);
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .school-option:hover { background: var(--accent-pale); color: var(--accent); }
+        .school-option.selected { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .school-option-id { font-size: 12px; color: var(--ink3); margin-left: auto; }
+        .school-option.selected .school-option-id { color: var(--accent2); }
+        .school-no-results { padding: 16px; text-align: center; font-size: 14px; color: var(--ink3); }
+        .school-loading { padding: 16px; text-align: center; font-size: 14px; color: var(--ink3); display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* CRITERIA SCORE ROWS */
+        .criteria-scores { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+        .criteria-score-item {
+            display: grid; grid-template-columns: 1fr 120px;
+            align-items: center; gap: 12px;
+            padding: 14px 16px;
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); transition: var(--transition);
+        }
+        .criteria-score-item:hover { border-color: var(--accent); background: var(--accent-pale); }
+        .criteria-score-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+        .score-hint { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+        .criteria-score-input {
+            padding: 8px 12px;
+            background: var(--surface); border: 1.5px solid var(--border);
+            border-radius: 8px; font-size: 15px; font-weight: 600;
+            color: var(--ink); font-family: 'DM Sans', sans-serif;
+            text-align: center; transition: var(--transition); width: 100%;
+        }
+        .criteria-score-input:focus { outline:none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+
+        .modal-actions { display: flex; gap: 12px; margin-top: 28px; }
+
+        /* EMPTY */
+        .empty-state { text-align: center; padding: 64px 32px; }
+        .empty-icon {
+            width: 64px; height: 64px; background: var(--surface2);
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; margin: 0 auto 20px;
+        }
+        .empty-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); margin-bottom: 8px; }
+        .empty-text { font-size: 14px; color: var(--ink3); margin-bottom: 24px; }
+
+        /* SPINNER */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 0.6s linear infinite; display: inline-block;
+        }
+        .spinner.dark { border-color: rgba(102,126,234,0.2); border-top-color: var(--accent); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* SKELETON */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite; border-radius: 8px;
+        }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 20px 32px; text-align: center;
+            font-size: 13px; color: var(--ink3); background: var(--surface);
+        }
+        footer strong { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--ink); }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) { .layout { flex-direction: column; } .sidebar { width: 100%; } .stats-row { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 600px) { .topbar { padding: 0 16px; } .layout { padding: 20px 16px; } .stats-row { grid-template-columns: 1fr; } .modal { padding: 24px 20px; } .section-header { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-dot"></span>
+        Madrasty
+    </div>
+    <div class="topbar-right">
+        <div class="user-chip">
+            <div class="user-avatar" id="userInitial">I</div>
+            <span id="userName">Inspector</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Logout
+        </button>
+    </div>
+</header>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="nav-label">Menu</div>
+
+        <div class="nav-item active" onclick="showSection('overview')">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            Overview
+        </div>
+
+        <div class="nav-item" onclick="showSection('my-ratings')">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            My Ratings
+        </div>
+
+        <div class="nav-item" onclick="showSection('add-rating')">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            New Rating
+        </div>
+
+        <div class="nav-label">Reference</div>
+
+        <div class="nav-item" onclick="showSection('criteria')">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Rating Criteria
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- OVERVIEW -->
+        <section class="section active" id="section-overview">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">Overview</h1>
+                    <p class="section-subtitle">Your inspection summary at a glance</p>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">Schools Rated</div>
+                    <div class="stat-value" id="stat-total">—</div>
+                    <div class="stat-sub">Total inspections submitted</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Score</div>
+                    <div class="stat-value" id="stat-avg">—</div>
+                    <div class="stat-sub">Across all your ratings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Criteria Available</div>
+                    <div class="stat-value" id="stat-criteria">—</div>
+                    <div class="stat-sub">Evaluation criteria loaded</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <h2 style="font-family:'DM Serif Display',serif;font-size:20px;">Recent Ratings</h2>
+                    <button class="btn btn-primary btn-sm" onclick="showSection('add-rating')">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Add Rating
+                    </button>
+                </div>
+                <div id="overview-ratings">
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="skeleton" style="height:72px;"></div>
+                        <div class="skeleton" style="height:72px;"></div>
+                        <div class="skeleton" style="height:72px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY RATINGS -->
+        <section class="section" id="section-my-ratings">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">My Ratings</h1>
+                    <p class="section-subtitle">All school evaluations you have submitted</p>
+                </div>
+                <button class="btn btn-primary" onclick="showSection('add-rating')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Rating
+                </button>
+            </div>
+            <div class="ratings-grid" id="my-ratings-list">
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="skeleton" style="height:130px;"></div>
+                    <div class="skeleton" style="height:130px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADD RATING -->
+        <section class="section" id="section-add-rating">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">New Rating</h1>
+                    <p class="section-subtitle">Evaluate a school based on inspection criteria</p>
+                </div>
+            </div>
+
+            <div class="card" style="max-width:620px;">
+                <div class="form-group">
+                    <label class="form-label">School Name</label>
+                    <div class="school-select-wrapper">
+                        <button type="button" class="school-select-input" id="school-select-btn" onclick="toggleSchoolDropdown()">
+                            <span id="school-select-label" class="placeholder">Select a school…</span>
+                            <svg class="school-select-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="school-dropdown" id="school-dropdown">
+                            <div class="school-search-box">
+                                <input type="text" id="school-search" placeholder="Search schools…" oninput="filterSchools(this.value)" autocomplete="off">
+                            </div>
+                            <div class="school-options" id="school-options">
+                                <div class="school-loading"><div class="spinner dark"></div> Loading…</div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="new-school-id">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Scores per Criterion</label>
+                    <div class="criteria-scores" id="new-criteria-scores">
+                        <div class="skeleton" style="height:52px;"></div>
+                        <div class="skeleton" style="height:52px;"></div>
+                        <div class="skeleton" style="height:52px;"></div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-primary" id="submit-rating-btn" onclick="submitRating()">
+                        Submit Rating
+                    </button>
+                    <button class="btn btn-outline" onclick="showSection('my-ratings')">Cancel</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CRITERIA -->
+        <section class="section" id="section-criteria">
+            <div class="section-header">
+                <div>
+                    <h1 class="section-title">Rating Criteria</h1>
+                    <p class="section-subtitle">Evaluation criteria used in school inspections</p>
+                </div>
+            </div>
+            <div class="card">
+                <div id="criteria-list">
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="skeleton" style="height:44px;"></div>
+                        <div class="skeleton" style="height:44px;"></div>
+                        <div class="skeleton" style="height:44px;"></div>
+                        <div class="skeleton" style="height:44px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+        <h2 class="modal-title">Edit Rating</h2>
+        <p class="modal-subtitle" id="edit-modal-school">Update your evaluation scores</p>
+
+        <div class="form-group">
+            <label class="form-label">Scores per Criterion</label>
+            <div class="criteria-scores" id="edit-criteria-scores"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-primary" id="save-edit-btn" onclick="saveEdit()">Save Changes</button>
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- FOOTER -->
+<footer>
+    <p>@2026 <strong>YPU</strong> · Inspector Portal</p>
+</footer>
+
+<script>
+    const API_URL = 'http://127.0.0.1:8000/api';
+    let authToken   = localStorage.getItem('authToken');
+    let currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    let allCriteria = [];
+    let myRatings   = [];
+    let allSchools  = [];
+    let editingRatingId = null;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        if (!authToken) { window.location.href = '../index.html'; return; }
+        if (currentUser?.name) {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userInitial').textContent = currentUser.name[0].toUpperCase();
+        }
+        await Promise.all([loadCriteria(), loadMyRatings(), loadSchools()]);
+        renderOverview();
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.school-select-wrapper')) closeSchoolDropdown();
+    });
+
+    function showSection(name) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('section-' + name).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => {
+            if (n.getAttribute('onclick')?.includes("'" + name + "'")) n.classList.add('active');
+        });
+    }
+
+    async function apiFetch(path, opts = {}) {
+        return fetch(API_URL + path, {
+            ...opts,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + authToken,
+                ...(opts.headers || {}),
+            },
+        });
+    }
+
+    // ── SCHOOLS ───────────────────────────────────────────────────────────────
+    async function loadSchools() {
+        try {
+            const res  = await apiFetch('/schools');
+            const data = await res.json();
+            allSchools = data.data || data.schools || data || [];
+            renderSchoolOptions(allSchools);
+        } catch { showToast('Failed to load schools', 'error'); }
+    }
+
+    function renderSchoolOptions(schools) {
+        const el = document.getElementById('school-options');
+        if (!schools.length) {
+            el.innerHTML = '<div class="school-no-results">No schools found</div>';
+            return;
+        }
+        el.innerHTML = schools.map(s => `
+            <div class="school-option" data-id="${s.id}" data-name="${s.name}" onclick="selectSchool(${s.id}, '${s.name.replace(/'/g,"\'")}')">
+                ${s.name}
+                <span class="school-option-id">ID: ${s.id}</span>
+            </div>
+        `).join('');
+    }
+
+    function toggleSchoolDropdown() {
+        const btn = document.getElementById('school-select-btn');
+        const dd  = document.getElementById('school-dropdown');
+        const isOpen = dd.classList.contains('open');
+        if (isOpen) { closeSchoolDropdown(); }
+        else {
+            btn.classList.add('open');
+            dd.classList.add('open');
+            document.getElementById('school-search').focus();
+        }
+    }
+
+    function closeSchoolDropdown() {
+        document.getElementById('school-select-btn').classList.remove('open');
+        document.getElementById('school-dropdown').classList.remove('open');
+    }
+
+    function selectSchool(id, name) {
+        document.getElementById('new-school-id').value = id;
+        const label = document.getElementById('school-select-label');
+        label.textContent = name;
+        label.classList.remove('placeholder');
+        document.querySelectorAll('.school-option').forEach(o => o.classList.remove('selected'));
+        document.querySelector(`.school-option[data-id="${id}"]`)?.classList.add('selected');
+        closeSchoolDropdown();
+    }
+
+    function filterSchools(query) {
+        const q = query.toLowerCase();
+        const filtered = allSchools.filter(s => s.name.toLowerCase().includes(q));
+        renderSchoolOptions(filtered);
+    }
+
+    async function loadCriteria() {
+        try {
+            const res  = await apiFetch('/rating-criteria');
+            const data = await res.json();
+            allCriteria = data.criteria || [];
+            renderCriteriaSection();
+            renderNewRatingCriteria();
+            document.getElementById('stat-criteria').textContent = allCriteria.length;
+        } catch { showToast('Failed to load criteria', 'error'); }
+    }
+
+    function renderCriteriaSection() {
+        const el = document.getElementById('criteria-list');
+        if (!allCriteria.length) {
+            el.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg width="28" height="28" fill="none" stroke="var(--ink3)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><p class="empty-title">No criteria yet</p><p class="empty-text">Criteria will appear once added by admin.</p></div>`;
+            return;
+        }
+        el.innerHTML = allCriteria.map((c, i) => `
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 0;${i > 0 ? 'border-top:1px solid var(--border);' : ''}">
+                <div style="width:32px;height:32px;background:var(--accent-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0;">${i + 1}</div>
+                <span style="font-size:15px;font-weight:500;color:var(--ink);">${c.name}</span>
+                <span style="margin-left:auto;font-size:12px;color:var(--ink3);flex-shrink:0;">ID: ${c.id}</span>
+            </div>
+        `).join('');
+    }
+
+    function renderNewRatingCriteria() {
+        const el = document.getElementById('new-criteria-scores');
+        if (!allCriteria.length) {
+            el.innerHTML = `<p style="font-size:14px;color:var(--ink3);text-align:center;padding:20px;">No criteria available.</p>`;
+            return;
+        }
+        el.innerHTML = allCriteria.map(c => `
+            <div class="criteria-score-item">
+                <div>
+                    <div class="criteria-score-name">${c.name}</div>
+                    <div class="score-hint">Score 1 – 100</div>
+                </div>
+                <input type="number" class="criteria-score-input" data-criteria-id="${c.id}" placeholder="—" min="1" max="100">
+            </div>
+        `).join('');
+    }
+
+    async function loadMyRatings() {
+        try {
+            const res  = await apiFetch('/my-ratings');
+            const data = await res.json();
+            myRatings  = data.ratings || [];
+            renderMyRatings();
+        } catch { showToast('Failed to load ratings', 'error'); }
+    }
+
+    function renderOverview() {
+        document.getElementById('stat-total').textContent = myRatings.length || '0';
+        if (myRatings.length) {
+            const avg = myRatings.reduce((s, r) => s + (parseFloat(r.average) || 0), 0) / myRatings.length;
+            document.getElementById('stat-avg').textContent = avg.toFixed(1);
+        } else {
+            document.getElementById('stat-avg').textContent = '—';
+        }
+        const el = document.getElementById('overview-ratings');
+        const recent = myRatings.slice(0, 3);
+        if (!recent.length) {
+            el.innerHTML = `<div class="empty-state" style="padding:32px;"><p class="empty-title">No ratings yet</p><p class="empty-text">Start by adding your first school rating.</p><button class="btn btn-primary" onclick="showSection('add-rating')">Add Rating</button></div>`;
+            return;
+        }
+        el.innerHTML = recent.map(r => ratingCardHTML(r, true)).join('');
+    }
+
+    function renderMyRatings() {
+        const el = document.getElementById('my-ratings-list');
+        if (!myRatings.length) {
+            el.innerHTML = `<div class="card"><div class="empty-state"><div class="empty-icon"><svg width="28" height="28" fill="none" stroke="var(--ink3)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><p class="empty-title">No ratings yet</p><p class="empty-text">Click "New Rating" to add your first evaluation.</p><button class="btn btn-primary" onclick="showSection('add-rating')">Add Rating</button></div></div>`;
+            return;
+        }
+        el.innerHTML = myRatings.map(r => ratingCardHTML(r, false)).join('');
+    }
+
+    function ratingCardHTML(r, compact) {
+        const avg        = r.average != null ? Number(r.average).toFixed(1) : '—';
+        const schoolName = r.school?.name || ('School #' + r.school_id);
+        const scores     = r.scores || [];
+        const chips = scores.map(s => {
+            const cls = s.score >= 75 ? '' : s.score >= 50 ? 'mid' : 'low';
+            return `<div class="criteria-chip">${s.criteria?.name || 'Criterion'}<span class="score-pill ${cls}">${s.score}</span></div>`;
+        }).join('');
+        return `<div class="rating-card">
+            <div class="rating-top">
+                <div>
+                    <div class="school-name">${schoolName}</div>
+                    <div class="school-meta">Rating ID: ${r.id} &nbsp;·&nbsp; ${scores.length} criteria</div>
+                </div>
+                <div class="avg-badge">
+                    <div class="avg-num">${avg}</div>
+                    <div class="avg-label">Avg</div>
+                </div>
+            </div>
+            ${scores.length ? `<div class="criteria-chips">${chips}</div>` : ''}
+            ${!compact ? `<div class="rating-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEdit(${r.id})">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Edit
+                </button>
+            </div>` : ''}
+        </div>`;
+    }
+
+    async function submitRating() {
+        const schoolId = document.getElementById('new-school-id').value;
+        if (!schoolId) { showToast('Please select a school', 'error'); return; }
+        const inputs = document.querySelectorAll('#new-criteria-scores .criteria-score-input');
+        const scores = []; let valid = true;
+        inputs.forEach(inp => {
+            const val = parseInt(inp.value);
+            if (!inp.value || isNaN(val) || val < 1 || val > 100) { inp.style.borderColor = 'var(--danger)'; valid = false; }
+            else { inp.style.borderColor = ''; scores.push({ rating_criteria_id: parseInt(inp.dataset.criteriaId), score: val }); }
+        });
+        if (!valid) { showToast('All scores must be between 1 and 100', 'error'); return; }
+        const btn = document.getElementById('submit-rating-btn');
+        btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Submitting…';
+        try {
+            const res  = await apiFetch('/school-ratings', { method: 'POST', body: JSON.stringify({ school_id: parseInt(schoolId), scores }) });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('Rating submitted successfully!', 'success');
+                document.getElementById('new-school-id').value = '';
+                document.getElementById('school-select-label').textContent = 'Select a school…';
+                document.getElementById('school-select-label').classList.add('placeholder');
+                document.querySelectorAll('.school-option').forEach(o => o.classList.remove('selected'));
+                renderNewRatingCriteria();
+                await loadMyRatings(); renderOverview(); showSection('my-ratings');
+            } else { showToast(data.message || 'Failed to submit', 'error'); }
+        } catch { showToast('Connection error', 'error'); }
+        btn.disabled = false; btn.innerHTML = 'Submit Rating';
+    }
+
+    function openEdit(ratingId) {
+        const rating = myRatings.find(r => r.id === ratingId);
+        if (!rating) return;
+        editingRatingId = ratingId;
+        document.getElementById('edit-modal-school').textContent = 'School: ' + (rating.school?.name || ('#' + rating.school_id));
+        const el = document.getElementById('edit-criteria-scores');
+        el.innerHTML = allCriteria.map(c => {
+            const existing = (rating.scores || []).find(s => s.rating_criteria_id === c.id);
+            return `<div class="criteria-score-item">
+                <div><div class="criteria-score-name">${c.name}</div><div class="score-hint">Score 1 – 100</div></div>
+                <input type="number" class="criteria-score-input" data-criteria-id="${c.id}" value="${existing ? existing.score : ''}" placeholder="—" min="1" max="100">
+            </div>`;
+        }).join('');
+        document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('edit-modal').classList.remove('open'); editingRatingId = null; }
+
+    async function saveEdit() {
+        const inputs = document.querySelectorAll('#edit-criteria-scores .criteria-score-input');
+        const scores = []; let valid = true;
+        inputs.forEach(inp => {
+            const val = parseInt(inp.value);
+            if (!inp.value || isNaN(val) || val < 1 || val > 100) { inp.style.borderColor = 'var(--danger)'; valid = false; }
+            else { inp.style.borderColor = ''; scores.push({ rating_criteria_id: parseInt(inp.dataset.criteriaId), score: val }); }
+        });
+        if (!valid) { showToast('All scores must be between 1 and 100', 'error'); return; }
+        const btn = document.getElementById('save-edit-btn');
+        btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Saving…';
+        try {
+            const res  = await apiFetch('/school-ratings/' + editingRatingId, { method: 'PUT', body: JSON.stringify({ scores }) });
+            const data = await res.json();
+            if (res.ok) { showToast('Rating updated!', 'success'); closeModal(); await loadMyRatings(); renderOverview(); }
+            else { showToast(data.message || 'Update failed', 'error'); }
+        } catch { showToast('Connection error', 'error'); }
+        btn.disabled = false; btn.innerHTML = 'Save Changes';
+    }
+
+    function logout() { localStorage.removeItem('authToken'); localStorage.removeItem('currentUser'); window.location.href = '../index.html'; }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast     = document.createElement('div');
+        toast.className = 'toast ' + type;
+        const icons = {
+            success: `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            error:   `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+            info:    `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        };
+        toast.innerHTML = (icons[type] || icons.info) + ' ' + message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    document.getElementById('edit-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+</script>
+</body>
+</html>

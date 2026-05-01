@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <title>madrasty</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --panel-color: #FFF;
+            --text-color: #000;
+            --black-light-color: #707070;
+            --border-color: #e6e5e5;
+            --toggle-color: #DDD;
+            --box1-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --title-icon-color: #fff;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --tran-05: all 0.5s ease;
+            --tran-03: all 0.3s ease;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body.dark {
+            --primary-color: #667eea;
+            --panel-color: #242526;
+            --text-color: #CCC;
+            --black-light-color: #CCC;
+            --border-color: #4D4C4C;
+            --toggle-color: #FFF;
+            --title-icon-color: #CCC;
+            background: linear-gradient(135deg, #3A3B3C 0%, #242526 100%);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 12px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 250px;
+            padding: 10px 14px;
+            background-color: var(--panel-color);
+            border-right: 1px solid var(--border-color);
+            transition: var(--tran-05);
+            z-index: 100;
+        }
+
+        nav.close {
+            width: 73px;
+        }
+
+        nav .logo-name {
+            display: flex;
+            align-items: center;
+        }
+
+        nav .logo-image {
+            display: flex;
+            justify-content: center;
+            min-width: 45px;
+        }
+
+        nav .logo-image img {
+            width: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        nav .logo-name .logo_name {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-left: 14px;
+            transition: var(--tran-05);
+        }
+
+        nav.close .logo_name {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        nav .menu-items {
+            margin-top: 40px;
+            height: calc(100% - 90px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-items li {
+            list-style: none;
+        }
+
+        .menu-items li a {
+            display: flex;
+            align-items: center;
+            height: 50px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-links li a:hover:before {
+            content: "";
+            position: absolute;
+            left: -7px;
+            height: 5px;
+            width: 5px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+        }
+
+        .menu-items li a i {
+            font-size: 24px;
+            min-width: 45px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--black-light-color);
+        }
+
+        .menu-items li a .link-name {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--black-light-color);
+            transition: var(--tran-05);
+        }
+
+        nav.close li a .link-name {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-links li a:hover i,
+        .nav-links li a:hover .link-name {
+            color: var(--primary-color);
+        }
+
+        .menu-items .logout-mode {
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .menu-items .mode {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .menu-items .mode-toggle {
+            position: absolute;
+            right: 14px;
+            height: 50px;
+            min-width: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mode-toggle .switch {
+            position: relative;
+            display: inline-block;
+            height: 22px;
+            width: 40px;
+            border-radius: 25px;
+            background-color: var(--toggle-color);
+        }
+
+        .switch:before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 15px;
+            width: 15px;
+            background-color: var(--panel-color);
+            border-radius: 50%;
+            transition: var(--tran-03);
+        }
+
+        body.dark .switch:before {
+            left: 20px;
+        }
+
+        .dashboard {
+            position: relative;
+            left: 250px;
+            background-color: var(--panel-color);
+            min-height: 100vh;
+            width: calc(100% - 250px);
+            padding: 10px 14px;
+            transition: var(--tran-05);
+        }
+
+        nav.close ~ .dashboard {
+            left: 73px;
+            width: calc(100% - 73px);
+        }
+
+        .dashboard .top {
+            position: fixed;
+            top: 0;
+            left: 250px;
+            display: flex;
+            width: calc(100% - 250px);
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background-color: var(--panel-color);
+            transition: var(--tran-05);
+            z-index: 10;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        nav.close ~ .dashboard .top {
+            left: 73px;
+            width: calc(100% - 73px);
+        }
+
+        .dashboard .top .sidebar-toggle {
+            font-size: 26px;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        .dashboard .top .search-box {
+            position: relative;
+            height: 45px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 30px;
+        }
+
+        .top .search-box input {
+            position: absolute;
+            border: 1px solid var(--border-color);
+            background-color: var(--panel-color);
+            padding: 0 25px 0 50px;
+            border-radius: 5px;
+            height: 100%;
+            width: 100%;
+            color: var(--text-color);
+            font-size: 15px;
+            font-weight: 400;
+            outline: none;
+        }
+
+        .top .search-box i {
+            position: absolute;
+            left: 15px;
+            font-size: 22px;
+            z-index: 10;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--black-light-color);
+        }
+
+        .dashboard .dash-content {
+            padding-top: 70px;
+        }
+
+        .dash-content .title {
+            display: flex;
+            align-items: center;
+            margin: 30px 0 20px 0;
+        }
+
+        .dash-content .title i {
+            position: relative;
+            height: 35px;
+            width: 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            color: var(--title-icon-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .dash-content .title .text {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--text-color);
+            margin-left: 10px;
+        }
+
+        .dash-content .boxes {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dash-content .boxes .box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-radius: 12px;
+            width: 200px;
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: var(--tran-05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .boxes .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .boxes .box i {
+            font-size: 35px;
+            color: white;
+        }
+
+        .boxes .box .text {
+            white-space: nowrap;
+            font-size: 16px;
+            font-weight: 500;
+            color: white;
+            margin-top: 8px;
+        }
+
+        .boxes .box .number {
+            font-size: 40px;
+            font-weight: 600;
+            color: white;
+            margin-top: 8px;
+        }
+
+        .add-school-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .add-school-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .schools-table {
+            background: var(--panel-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit, .btn-delete, .btn-view {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-view {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: var(--panel-color);
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: var(--danger-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--panel-color);
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .school-details {
+            line-height: 1.8;
+        }
+
+        .school-details p {
+            margin: 10px 0;
+            color: var(--text-color);
+        }
+
+        .school-details strong {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            padding: 8px 16px;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 1000px) {
+            nav {
+                width: 73px;
+            }
+            nav.close {
+                width: 250px;
+            }
+            nav ~ .dashboard {
+                left: 73px;
+                width: calc(100% - 73px);
+            }
+            nav.close ~ .dashboard {
+                left: 250px;
+                width: calc(100% - 250px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .boxes .box {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo-name">
+            <div class="logo-image">
+                 <img src="../image/gg.jpg" alt="Logo">  
+            </div>
+            <span class="logo_name">Madrasty</span>
+        </div>
+        <div class="menu-items">
+            <ul class="nav-links">
+                <li><a href="dashboard.html">
+                    <i class="uil uil-estate"></i>
+                    <span class="link-name">Users Management</span>
+                </a></li>
+                <li><a href="schools.html">
+                    <i class="uil uil-graduation-cap"></i>
+                    <span class="link-name">Schools</span>
+                </a></li>
+                <li><a href="governorates.html" class="">
+                    <i class="uil uil-map-marker"></i>
+                    <span class="link-name">Governorates</span>
+                </a></li>
+                <li><a href="stages.html">
+                    <i class="uil uil-layer-group"></i>
+                    <span class="link-name">Stages</span>
+                </a></li>
+                <li><a href="inspectors.html" class=""><i class="uil uil-shield-check"></i><span class="link-name">Inspectors</span></a></li>
+                <li><a href="school-types.html">
+                    <i class="uil uil-tag-alt"></i>
+                    <span class="link-name">School Types</span>
+                </a></li>
+                <li><a href="dashboard_posts.html">
+                    <i class="uil uil-files-landscapes"></i>
+                    <span class="link-name">Posts</span>
+                </a></li>
+                <li><a href="ratings.html">
+                    <i class="uil uil-star"></i>
+                    <span class="link-name">Ratings</span>
+                </a></li>
+                <li><a href="ratingss.html" class=""><i class="uil uil-star"></i><span class="link-name">Ratings_inspectors</span></a></li>
+                 <li><a href="rating-criteria.html" class=""><i class="uil uil-clipboard-alt"></i><span class="link-name">Rating Criteria</span></a></li>
+                <li><a href="dashboard_profile.html">
+                    <i class="uil uil-user-circle"></i>
+                    <span class="link-name">Profiles</span>
+                </a></li>
+            </ul>
+            <ul class="logout-mode">
+                <li><a href="#" id="logoutBtn">
+                    <i class="uil uil-signout"></i>
+                    <span class="link-name">Logout</span>
+                </a></li>
+                <li class="mode">
+                    <a href="#">
+                        <i class="uil uil-moon"></i>
+                        <span class="link-name">Dark Mode</span>
+                    </a>
+                    <div class="mode-toggle">
+                        <span class="switch"></span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="dashboard">
+        <div class="top">
+            <i class="uil uil-bars sidebar-toggle"></i>
+            <div class="search-box">
+                <i class="uil uil-search"></i>
+                <input type="text" id="searchInput" placeholder="Search schools...">
+            </div>
+        </div>
+
+        <div class="dash-content">
+            <div class="overview">
+                <div class="title">
+                    <i class="uil uil-tachometer-fast-alt"></i>
+                    <span class="text">Schools Management Dashboard</span>
+                </div>
+                <div class="boxes">
+                    <div class="box box1">
+                        <i class="uil uil-graduation-cap"></i>
+                        <span class="text">Total Schools</span>
+                        <span class="number" id="schoolCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity">
+                <div class="title">
+                    <i class="uil uil-building"></i>
+                    <span class="text">Schools Management</span>
+                </div>
+                <button class="add-school-btn" onclick="openAddModal()">
+                    <i class="uil uil-plus"></i> Add New School
+                </button>
+                <div class="schools-table">
+                    <div id="message" class="message"></div>
+                    <table id="schoolsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Address</th>
+                                <th>Phone</th>
+                                <th>Manager</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="schoolModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--text-color);" id="modalTitle">Add New School</h2>
+            <div id="modalMessage" class="message"></div>
+            <form id="schoolForm">
+                <input type="hidden" id="schoolId">
+                <div class="form-group">
+                    <label>School Name *</label>
+                    <input type="text" id="schoolName" required>
+                </div>
+                <div class="form-group">
+                    <label>Student Gender *</label>
+                    <select id="studentGender" required style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 8px; background: var(--panel-color); color: var(--text-color); font-size: 14px;">
+                        <option value="">Select gender type</option>
+                        <option value="male">Male (ذكر)</option>
+                        <option value="female">Female (أنثى)</option>
+                        <option value="mixed">Mixed (مختلط)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="schoolAddress">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="schoolPhone">
+                </div>
+                <div class="form-group">
+                    <label>Registration Fee</label>
+                    <input type="number" id="schoolRegFee" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Tuition</label>
+                    <input type="number" id="schoolTuition" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="schoolDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Website Link</label>
+                    <input type="url" id="schoolWebsite">
+                </div>
+                <div class="form-group">
+                    <label>Instagram</label>
+                    <input type="text" id="schoolInstagram">
+                </div>
+                <div class="form-group">
+                    <label>Facebook</label>
+                    <input type="text" id="schoolFacebook">
+                </div>
+                <div class="form-group">
+                    <label>Google Maps Link</label>
+                    <input type="text" id="schoolGoogleMap">
+                </div>
+
+                <!-- Manager dropdown -->
+                <div class="form-group">
+                    <label>Manager (Optional)</label>
+                    <select id="schoolManagerId">
+                        <option value="">-- No Manager --</option>
+                    </select>
+                </div>
+
+                <!-- الحقول الجديدة -->
+                <div class="form-group">
+                    <label>Governorate</label>
+                    <select id="schoolGovernorate">
+                        <option value="">-- Select Governorate --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Educational Stage</label>
+                    <select id="schoolStage">
+                        <option value="">-- Select Stage --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stage Type <small style="color:#999;">(optional - select stage first)</small></label>
+                    <select id="schoolStageType" disabled>
+                        <option value="">-- Select Stage first --</option>
+                    </select>
+                </div>
+
+                <!-- ✅ School Type الجديد -->
+                <div class="form-group">
+                    <label>School Type (Optional)</label>
+                    <select id="schoolTypeId">
+                        <option value="">-- Select School Type --</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">Add School</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeViewModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--text-color);">School Details</h2>
+            <div id="schoolDetails" class="school-details"></div>
+        </div>
+    </div>
+
+   <script>
+    const body = document.querySelector("body");
+    const modeToggle = body.querySelector(".mode-toggle");
+    const sidebar = body.querySelector("nav");
+    const sidebarToggle = body.querySelector(".sidebar-toggle");
+    const schoolModal = document.getElementById("schoolModal");
+    const viewModal = document.getElementById("viewModal");
+
+    let getMode = localStorage.getItem("mode");
+    if (getMode && getMode === "dark") {
+        body.classList.add("dark");
+    }
+
+    let getStatus = localStorage.getItem("status");
+    if (getStatus && getStatus === "close") {
+        sidebar.classList.add("close");
+    }
+
+    modeToggle.addEventListener("click", () => {
+        body.classList.toggle("dark");
+        localStorage.setItem("mode", body.classList.contains("dark") ? "dark" : "light");
+    });
+
+    sidebarToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("close");
+        localStorage.setItem("status", sidebar.classList.contains("close") ? "close" : "open");
+    });
+
+    const API_URL = 'http://127.0.0.1:8000/api';
+    const TOKEN = localStorage.getItem('authToken');
+
+    // Cache
+    let allStages = [];
+    let allGovernorates = [];
+    let allUsers = [];
+    let allSchoolTypes = []; // ✅ مضاف
+    let allSchools = [];
+
+    function showMessage(message, type, elementId = 'message') {
+        const msgElement = document.getElementById(elementId);
+        msgElement.textContent = message;
+        msgElement.className = `message ${type}`;
+        msgElement.style.display = 'block';
+        setTimeout(() => {
+            msgElement.style.display = 'none';
+        }, 3000);
+    }
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+        const filtered = allSchools.filter(school =>
+            (school.name || '').toLowerCase().includes(query)
+        );
+        displaySchools(filtered);
+    });
+
+    // جلب بيانات الـ dropdowns
+    async function fetchDropdowns() {
+        const headers = { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' };
+        const [govRes, stageRes, userRes, typeRes] = await Promise.all([
+            fetch(`${API_URL}/governorates`,  { headers }),
+            fetch(`${API_URL}/stages`,        { headers }),
+            fetch(`${API_URL}/show`,          { headers }),
+            fetch(`${API_URL}/school-types`,  { headers }) // ✅ مضاف
+        ]);
+        if (govRes.ok)   allGovernorates = await govRes.json();
+        if (stageRes.ok) allStages       = await stageRes.json();
+        if (userRes.ok) {
+            const ud = await userRes.json();
+            allUsers = Array.isArray(ud) ? ud : (ud[0] || []);
+        }
+        if (typeRes.ok) allSchoolTypes = await typeRes.json(); // ✅ مضاف
+        populateGovernorateSelect();
+        populateStageSelect();
+        populateManagerSelect();
+        populateSchoolTypeSelect(); // ✅ مضاف
+    }
+
+    function populateGovernorateSelect(selectedId = '') {
+        const sel = document.getElementById('schoolGovernorate');
+        sel.innerHTML = '<option value="">-- Select Governorate --</option>' +
+            allGovernorates.map(g =>
+                `<option value="${g.id}" ${g.id == selectedId ? 'selected' : ''}>${g.name}</option>`
+            ).join('');
+    }
+
+    function populateStageSelect(selectedId = '') {
+        const sel = document.getElementById('schoolStage');
+        sel.innerHTML = '<option value="">-- Select Stage --</option>' +
+            allStages.map(s =>
+                `<option value="${s.id}" ${s.id == selectedId ? 'selected' : ''}>${s.name}</option>`
+            ).join('');
+    }
+
+    function populateStageTypeSelect(stageId, selectedId = '') {
+        const sel   = document.getElementById('schoolStageType');
+        const stage = allStages.find(s => s.id == stageId);
+        if (!stage || !stage.types || !stage.types.length) {
+            sel.innerHTML = '<option value="">No types available</option>';
+            sel.disabled  = true;
+            return;
+        }
+        sel.disabled  = false;
+        sel.innerHTML = '<option value="">-- Select Type (optional) --</option>' +
+            stage.types.map(t =>
+                `<option value="${t.id}" ${t.id == selectedId ? 'selected' : ''}>${t.name}</option>`
+            ).join('');
+    }
+
+    function populateManagerSelect(selectedId = '') {
+        const sel = document.getElementById('schoolManagerId');
+        const users = Array.isArray(allUsers) ? allUsers : Object.values(allUsers).filter(u => typeof u === 'object');
+        sel.innerHTML = '<option value="">-- No Manager --</option>' +
+            users.map(u =>
+                `<option value="${u.id}" ${u.id == selectedId ? 'selected' : ''}>${u.name} - ${u.phone || u.email}</option>`
+            ).join('');
+    }
+
+    // ✅ School Type dropdown
+    function populateSchoolTypeSelect(selectedId = '') {
+        const sel = document.getElementById('schoolTypeId');
+        sel.innerHTML = '<option value="">-- Select School Type --</option>' +
+            allSchoolTypes.map(t =>
+                `<option value="${t.id}" ${t.id == selectedId ? 'selected' : ''}>${t.name}</option>`
+            ).join('');
+    }
+
+    // عند تغيير الـ Stage يتحدث الـ Stage Type تلقائياً
+    document.getElementById('schoolStage').addEventListener('change', function () {
+        populateStageTypeSelect(this.value);
+    });
+
+    function openAddModal() {
+        document.getElementById('modalTitle').textContent = 'Add New School';
+        document.getElementById('submitBtn').textContent = 'Add School';
+        document.getElementById('schoolForm').reset();
+        document.getElementById('schoolId').value = '';
+        populateGovernorateSelect();
+        populateStageSelect();
+        populateManagerSelect();
+        populateSchoolTypeSelect(); // ✅
+        document.getElementById('schoolStageType').disabled = true;
+        document.getElementById('schoolStageType').innerHTML = '<option value="">Select stage first</option>';
+        schoolModal.style.display = "block";
+    }
+
+    function closeModal() {
+        schoolModal.style.display = "none";
+    }
+
+    function closeViewModal() {
+        viewModal.style.display = "none";
+    }
+
+    window.onclick = (e) => {
+        if (e.target == schoolModal) closeModal();
+        if (e.target == viewModal) closeViewModal();
+    };
+
+    async function fetchSchools() {
+        try {
+            const response = await fetch(`${API_URL}/schools`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch schools');
+
+            const schools = await response.json();
+            allSchools = Array.isArray(schools) ? schools : [schools];
+            displaySchools(allSchools);
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('Failed to load schools', 'error');
+            document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="text-align: center;">Failed to load schools</td></tr>';
+        }
+    }
+
+    function displaySchools(schools) {
+        const schoolsArray = Array.isArray(schools) ? schools : [schools];
+        
+        document.getElementById('schoolCount').textContent = schoolsArray.length;
+
+        const tableBody = document.getElementById('tableBody');
+        
+        if (schoolsArray.length > 0) {
+            tableBody.innerHTML = schoolsArray.map(school => `
+                <tr>
+                    <td>${school.id || 'N/A'}</td>
+                    <td>${school.name || 'N/A'}</td>
+                    <td>${school.address || 'N/A'}</td>
+                    <td>${school.phone || 'N/A'}</td>
+                    <td>${school.manager ? school.manager.name : 'No Manager'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-view" onclick="viewSchool(${school.id})">
+                                View
+                            </button>
+                            <button class="btn-edit" onclick="editSchool(${school.id})">
+                                Edit
+                            </button>
+                            <button class="btn-delete" onclick="deleteSchool(${school.id})">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } else {
+            tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No schools found</td></tr>';
+        }
+    }
+
+    async function viewSchool(id) {
+        try {
+            const response = await fetch(`${API_URL}/schools/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch school details');
+
+            const school = await response.json();
+            
+            let detailsHTML = `
+                <p><strong>Name:</strong> ${school.name || 'N/A'}</p>
+                 <p><strong>Student Gender:</strong> ${school.student_gender ? school.student_gender.charAt(0).toUpperCase() + school.student_gender.slice(1) : 'N/A'}</p>
+                <p><strong>Address:</strong> ${school.address || 'N/A'}</p>
+                <p><strong>Phone:</strong> ${school.phone || 'N/A'}</p>
+                <p><strong>Registration Fee:</strong> ${school.registration_fee ? school.registration_fee : 'N/A'}</p>
+                <p><strong>Tuition:</strong> ${school.tuition ? school.tuition : 'N/A'}</p>
+                <p><strong>Description:</strong> ${school.description || 'N/A'}</p>
+                <p><strong>Manager:</strong> ${school.manager ? school.manager.name + ' (' + school.manager.email + ')' : 'No Manager'}</p>
+                <p><strong>Governorate:</strong> ${school.governorate ? school.governorate.name : 'N/A'}</p>
+                <p><strong>Educational Stage:</strong> ${school.educational_stage ? school.educational_stage.name : 'N/A'}</p>
+                <p><strong>Stage Type:</strong> ${school.stage_type ? school.stage_type.name : 'N/A'}</p>
+                <p><strong>School Type:</strong> ${school.type ? school.type.name : 'N/A'}</p>
+                <p><strong>Created At:</strong> ${school.created_at ? new Date(school.created_at).toLocaleDateString() : 'N/A'}</p>
+            `;
+
+            if (school.link_web || school.instagram || school.facebook || school.google_map) {
+                detailsHTML += '<p><strong>Links:</strong></p><div class="social-links">';
+                if (school.link_web) detailsHTML += `<a href="${school.link_web}" target="_blank" class="social-link">Website</a>`;
+                if (school.instagram) detailsHTML += `<a href="${school.instagram}" target="_blank" class="social-link">Instagram</a>`;
+                if (school.facebook) detailsHTML += `<a href="${school.facebook}" target="_blank" class="social-link">Facebook</a>`;
+                if (school.google_map) detailsHTML += `<a href="${school.google_map}" target="_blank" class="social-link">Google Maps</a>`;
+                detailsHTML += '</div>';
+            }
+
+            if (school.barcode_image) {
+                detailsHTML += `<p style="margin-top:14px;"><strong>QR Code:</strong></p><img src="${school.barcode_image}" style="width:120px;margin-top:8px;border-radius:8px;">`;
+            }
+            
+            document.getElementById('schoolDetails').innerHTML = detailsHTML;
+            viewModal.style.display = "block";
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('Failed to load school details', 'error');
+        }
+    }
+
+    async function editSchool(id) {
+        try {
+            const response = await fetch(`${API_URL}/schools/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch school details');
+
+            const school = await response.json();
+            
+            document.getElementById('modalTitle').textContent = 'Edit School';
+            document.getElementById('submitBtn').textContent = 'Update School';
+            document.getElementById('schoolId').value = school.id;
+            document.getElementById('schoolName').value = school.name || '';
+            document.getElementById('studentGender').value = school.student_gender || '';
+            document.getElementById('schoolAddress').value = school.address || '';
+            document.getElementById('schoolPhone').value = school.phone || '';
+            document.getElementById('schoolRegFee').value = school.registration_fee || '';
+            document.getElementById('schoolTuition').value = school.tuition || '';
+            document.getElementById('schoolDescription').value = school.description || '';
+            document.getElementById('schoolWebsite').value = school.link_web || '';
+            document.getElementById('schoolInstagram').value = school.instagram || '';
+            document.getElementById('schoolFacebook').value = school.facebook || '';
+            document.getElementById('schoolGoogleMap').value = school.google_map || '';
+
+            // تحميل الـ dropdowns مع القيم الحالية
+            populateManagerSelect(school.manager_id);
+            populateGovernorateSelect(school.governorate_id);
+            populateStageSelect(school.educational_stage_id);
+            populateSchoolTypeSelect(school.school_type_id); // ✅
+            if (school.educational_stage_id) {
+                populateStageTypeSelect(school.educational_stage_id, school.stage_type_id);
+            } else {
+                document.getElementById('schoolStageType').disabled = true;
+                document.getElementById('schoolStageType').innerHTML = '<option value="">Select stage first</option>';
+            }
+            
+            schoolModal.style.display = "block";
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('Failed to load school details', 'error');
+        }
+    }
+
+    document.getElementById('schoolForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const id = document.getElementById('schoolId').value;
+        const schoolData = {
+            name: document.getElementById('schoolName').value,
+            student_gender: document.getElementById('studentGender').value,
+            address: document.getElementById('schoolAddress').value || null,
+            phone: document.getElementById('schoolPhone').value || null,
+            registration_fee: document.getElementById('schoolRegFee').value ? parseFloat(document.getElementById('schoolRegFee').value) : null,
+            tuition: document.getElementById('schoolTuition').value ? parseFloat(document.getElementById('schoolTuition').value) : null,
+            description: document.getElementById('schoolDescription').value || null,
+            link_web: document.getElementById('schoolWebsite').value || null,
+            instagram: document.getElementById('schoolInstagram').value || null,
+            facebook: document.getElementById('schoolFacebook').value || null,
+            google_map: document.getElementById('schoolGoogleMap').value || null,
+            manager_id: document.getElementById('schoolManagerId').value ? parseInt(document.getElementById('schoolManagerId').value) : null,
+            governorate_id: document.getElementById('schoolGovernorate').value ? parseInt(document.getElementById('schoolGovernorate').value) : null,
+            educational_stage_id: document.getElementById('schoolStage').value ? parseInt(document.getElementById('schoolStage').value) : null,
+            stage_type_id: document.getElementById('schoolStageType').value ? parseInt(document.getElementById('schoolStageType').value) : null,
+            school_type_id: document.getElementById('schoolTypeId').value ? parseInt(document.getElementById('schoolTypeId').value) : null, // ✅
+        };
+
+        try {
+            const url = id ? `${API_URL}/schools/${id}` : `${API_URL}/schools`;
+            const method = id ? 'PUT' : 'POST';
+
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(schoolData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                showMessage(id ? 'School updated successfully' : 'School created successfully', 'success', 'modalMessage');
+                setTimeout(() => {
+                    closeModal();
+                    fetchSchools();
+                }, 1500);
+            } else {
+                showMessage(result.message || 'Operation failed', 'error', 'modalMessage');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('Operation failed', 'error', 'modalMessage');
+        }
+    });
+
+    async function deleteSchool(id) {
+        if (!confirm('Are you sure you want to delete this school?')) return;
+
+        try {
+            const response = await fetch(`${API_URL}/schools/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok || response.status === 204) {
+                showMessage('School deleted successfully', 'success');
+                fetchSchools();
+            } else {
+                const result = await response.json();
+                showMessage(result.message || 'Delete failed', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showMessage('Delete failed', 'error');
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        
+        try {
+            const response = await fetch(`${API_URL}/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                localStorage.removeItem('authToken');
+                showMessage('Logged out successfully', 'success');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            } else {
+                showMessage('Logout failed', 'error');
+            }
+        } catch (error) {
+            console.error('Logout error:', error);
+            showMessage('Logout failed', 'error');
+        }
+    });
+
+    if (TOKEN) {
+        fetchDropdowns();
+        fetchSchools();
+    } else {
+        showMessage('Please login first', 'error');
+        document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" style="text-align: center;">Please login first</td></tr>';
+    }
+</script>
+
+</body>
+</html>

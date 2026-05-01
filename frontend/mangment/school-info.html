@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>madrasty</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 320px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -8px 0 40px rgba(0, 0, 0, 0.15);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.closed {
+            transform: translateX(320px);
+        }
+
+        .sidebar-header {
+            padding: 40px 30px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .sidebar-header h2 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .sidebar-header p {
+            font-size: 14px;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .user-profile {
+            padding: 30px 25px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: #fafbfc;
+        }
+
+        .user-avatar {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 26px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .user-role {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-role i {
+            color: #667eea;
+            font-size: 12px;
+        }
+
+        .sidebar-menu {
+            padding: 25px 0;
+            flex: 1;
+        }
+
+        .menu-item {
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            color: #4b5563;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-right: 4px solid transparent;
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px 0 0 4px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(to left, #f9fafb 0%, #ffffff 100%);
+            color: #667eea;
+            padding-right: 35px;
+        }
+
+        .menu-item:hover::before {
+            width: 5px;
+            height: 60%;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(to left, #ede9fe 0%, #f5f3ff 100%);
+            color: #667eea;
+            border-right-color: #667eea;
+            font-weight: 700;
+            padding-right: 26px;
+        }
+
+        .menu-item.active::before {
+            width: 5px;
+            height: 80%;
+        }
+
+        .menu-item i {
+            width: 26px;
+            font-size: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover i {
+            transform: scale(1.15);
+        }
+
+        .menu-item span {
+            font-size: 16px;
+        }
+
+        .logout-section {
+            padding: 25px;
+            border-top: 1px solid #e5e7eb;
+            background: #fafbfc;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .logout-btn i {
+            font-size: 18px;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .sidebar-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .sidebar-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .toggle-icon {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toggle-line {
+            width: 28px;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-toggle.active .toggle-line:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .sidebar-toggle.active .toggle-line:nth-child(2) {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .sidebar-toggle.active .toggle-line:nth-child(3) {
+            transform: rotate(-45deg) translate(8px, -8px);
+        }
+
+        .main-content {
+            margin-right: 320px;
+            padding: 40px;
+            transition: margin-right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        .main-content.expanded {
+            margin-right: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* تحسين Header بعد إزالة الأزرار */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center; /* توسيط العنوان */
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center; /* توسيط المحتوى */
+            gap: 12px;
+            width: 100%;
+        }
+
+        /* إخفاء header-actions */
+        .header-actions {
+            display: none;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Barcode Section */
+        .barcode-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .section-title {
+            color: #1f2937;
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .barcode-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 15px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .barcode-title {
+            color: #1f2937;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .barcode-image {
+            max-width: 300px;
+            max-height: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .barcode-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .barcode-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .barcode-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .barcode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .barcode-info {
+            background: #f0f9ff;
+            border: 2px solid #bae6fd;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .barcode-info p {
+            color: #0369a1;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .barcode-info i {
+            margin-left: 5px;
+            color: #0284c7;
+        }
+
+        /* School Info Section */
+        .school-info {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .school-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .school-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .school-details h2 {
+            color: #1f2937;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .school-details p {
+            color: #6b7280;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .info-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .info-label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #1f2937;
+            font-size: 15px;
+            font-weight: 600;
+            word-wrap: break-word;
+        }
+
+        .info-value a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+
+        .social-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #f3f4f6;
+        }
+
+        .social-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading, .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #c33;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: none;
+            transition: opacity 0.4s;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 100%;
+                max-width: 340px;
+            }
+
+            .sidebar.closed {
+                transform: translateX(100%);
+            }
+
+            .main-content {
+                margin-right: 0;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 25px 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .barcode-section,
+            .school-info {
+                padding: 25px;
+            }
+
+            .school-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .barcode-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .barcode-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .social-links {
+                flex-direction: column;
+            }
+
+            .social-link {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .sidebar-toggle {
+                width: 50px;
+                height: 50px;
+                top: 20px;
+                right: 20px;
+            }
+
+            .toggle-line {
+                width: 24px;
+            }
+        }
+
+        .footer {
+            position: relative;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            text-align: center;
+            box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.03);
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copyright {
+            color: #4b5563;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .university-name {
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 0 4px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .university-name::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 4px;
+            right: 4px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, #764ba2, transparent);
+            border-radius: 1px;
+            opacity: 0.7;
+        }
+
+        .footer-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .footer-dot {
+            width: 4px;
+            height: 4px;
+            background: #9ca3af;
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 576px) {
+            .footer {
+                padding: 12px;
+            }
+
+            .copyright {
+                font-size: 13px;
+            }
+
+            .university-name {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+
+    <button class="sidebar-toggle" id="toggleBtn" onclick="toggleSidebar()">
+        <div class="toggle-icon">
+            <div class="toggle-line"></div>
+            <div class="toggle-line"></div>
+            <div class="toggle-line"></div>
+        </div>
+    </button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-graduation-cap"></i></h2>
+        </div>
+
+        <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">M</div>
+            <div class="user-details">
+                <div class="user-name" id="userName">جاري التحميل...</div>
+                <div class="user-role">
+                    <i class="fas fa-crown"></i>
+                    مدير
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="manager.html" class="menu-item">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="profile.html" class="menu-item">
+                <i class="fas fa-user-circle"></i>
+                <span>الملف الشخصي</span>
+            </a>
+            <a href="school-info.html" class="menu-item active">
+                <i class="fas fa-school"></i>
+                <span>معلومات المدرسة</span>
+            </a>
+            <a href="school-ratings.html" class="menu-item">
+                <i class="fas fa-star"></i>
+                <span>التقييمات</span>
+            </a>
+             <a href="ratings.html" class="menu-item ">
+                <i class="fas fa-chart-line"></i>
+                <span>مقارنة المدارس</span>
+            </a>
+            <a href="create_post.html" class="menu-item">
+                <i class="fas fa-pen-to-square"></i>
+                <span>نشر منشور</span>
+            </a>
+            <a href="manage-posts.html" class="menu-item">
+                <i class="fas fa-list-check"></i>
+                <span>إدارة المنشورات</span>
+            </a>
+            <a href="view-posts.html" class="menu-item">
+                <i class="fas fa-newspaper"></i>
+                <span>مشاهدة المنشورات</span>
+            </a>
+        </nav>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-right-from-bracket"></i>
+                <span>تسجيل خروج</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <h1>
+                    <i class="fas fa-school"></i>
+                    معلومات المدرسة
+                </h1>
+            </div>
+
+            <!-- Barcode Section -->
+            <div class="barcode-section" id="barcodeSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-qrcode"></i>
+                        باركود المدرسة
+                    </h2>
+                </div>
+                <div class="barcode-container">
+                    <h3 class="barcode-title">
+                        <i class="fas fa-barcode"></i>
+                        رمز المسح السريع للمدرسة
+                    </h3>
+                    <div class="barcode-image" id="barcodeImage">
+                        <!-- Barcode will be loaded here -->
+                    </div>
+                    <div class="barcode-actions">
+                        <button class="barcode-btn" onclick="downloadBarcode()">
+                            <i class="fas fa-download"></i>
+                            تحميل الباركود
+                        </button>
+                        <button class="barcode-btn" onclick="printBarcode()">
+                            <i class="fas fa-print"></i>
+                            طباعة الباركود
+                        </button>
+                        <button class="barcode-btn" onclick="shareBarcode()">
+                            <i class="fas fa-share-alt"></i>
+                            مشاركة الباركود
+                        </button>
+                    </div>
+                    <div class="barcode-info">
+                        <p>
+                            <i class="fas fa-info-circle"></i>
+                            يمكن استخدام هذا الباركود للوصول الى تتقيم المدرسة عبر تطبيق الماسح الضوئي
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- School Info Section -->
+            <div class="school-info">
+                <div class="school-header">
+                    <div class="school-icon">
+                        <i class="fas fa-graduation-cap" style="color: white;"></i>
+                    </div>
+                    <div class="school-details">
+                        <h2 id="schoolName">جاري التحميل...</h2>
+                        <p id="schoolDescription">معلومات المدرسة</p>
+                    </div>
+                </div>
+                <div class="info-grid" id="schoolInfoGrid">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p style="color: #6b7280;">جاري تحميل معلومات المدرسة...</p>
+                    </div>
+                </div>
+                <div class="social-section" id="socialSection" style="display: none;">
+                    <h3 class="social-title">
+                        <i class="fas fa-share-nodes"></i>
+                        روابط التواصل الاجتماعي
+                    </h3>
+                    <div class="social-links" id="socialLinks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-decoration">
+                <div class="footer-dot"></div>
+                <div class="footer-dot"></div>
+                <div class="footer-dot"></div>
+            </div>
+            <p class="copyright">
+                <span>@2026</span>
+                <span class="university-name">ypu</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api';
+        const BASE_URL = 'http://127.0.0.1:8000';
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            const mainContent = document.getElementById('mainContent');
+            const toggleBtn = document.getElementById('toggleBtn');
+            
+            const isOpening = sidebar.classList.contains('closed');
+            
+            sidebar.classList.toggle('closed');
+            mainContent.classList.toggle('expanded');
+            toggleBtn.classList.toggle('active');
+            
+            if (isOpening) {
+                overlay.classList.remove('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        document.getElementById('overlay').addEventListener('click', toggleSidebar);
+
+        function checkAuth() {
+            const token = localStorage.getItem('authToken');
+            const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+            if (!token || !user || (user.role !== 'manager' && user.role !== 'Manager')) {
+                window.location.href = 'index.html';
+                return null;
+            }
+
+            return { token, user };
+        }
+
+        // Load user info with profile image
+        async function loadUserInfo() {
+            const auth = checkAuth();
+            if (!auth) return;
+
+            const { token, user } = auth;
+            const userNameElement = document.getElementById('userName');
+            const userAvatarElement = document.getElementById('userAvatar');
+            
+            userNameElement.textContent = user.name || 'مدير';
+            
+            // Set initial avatar with letter
+            userAvatarElement.textContent = (user.name || 'M')[0].toUpperCase();
+            userAvatarElement.style.display = 'flex';
+            
+            // Try to load user profile image from API
+            try {
+                const response = await fetch(`${API_URL}/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const profileData = await response.json();
+                    
+                    // Check if profile has image
+                    if (profileData.image) {
+                        const imageUrl = `${BASE_URL}/storage/${profileData.image}`;
+                        
+                        // Create image element
+                        const img = document.createElement('img');
+                        img.src = imageUrl;
+                        img.alt = 'صورة المستخدم';
+                        
+                        img.onload = function() {
+                            // If image loads successfully, replace the letter with image
+                            userAvatarElement.innerHTML = '';
+                            userAvatarElement.appendChild(img);
+                            userAvatarElement.style.display = 'block';
+                        };
+                        
+                        img.onerror = function() {
+                            // If image fails to load, show the letter avatar
+                            console.log('فشل تحميل صورة المستخدم، سيتم استخدام الحرف البديل');
+                            userAvatarElement.innerHTML = '';
+                            userAvatarElement.textContent = (user.name || 'M')[0].toUpperCase();
+                            userAvatarElement.style.display = 'flex';
+                        };
+                    }
+                }
+            } catch (error) {
+                console.log('لم يتم العثور على صورة للمستخدم، سيتم استخدام الحرف البديل');
+                // Keep the letter avatar if API call fails
+                userAvatarElement.innerHTML = '';
+                userAvatarElement.textContent = (user.name || 'M')[0].toUpperCase();
+                userAvatarElement.style.display = 'flex';
+            }
+        }
+
+        function formatPhone(phone) {
+            if (!phone) return 'غير محدد';
+            return phone;
+        }
+
+        function formatCurrency(amount) {
+            if (!amount && amount !== 0) return 'غير محدد';
+            return new Intl.NumberFormat('ar-SY', {
+                style: 'currency',
+                currency: 'SYP',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // تحويل جنس الطلاب إلى عربي
+        function getStudentGenderArabic(gender) {
+            if (!gender) return 'غير محدد';
+            
+            switch(gender.toLowerCase()) {
+                case 'male': return 'رجال';
+                case 'female': return 'بنات';
+                case 'mixed': return 'مختلط';
+                default: return gender;
+            }
+        }
+
+        // Load barcode with improved error handling
+        function loadBarcode(barcodeImageUrl) {
+            const barcodeSection = document.getElementById('barcodeSection');
+            const barcodeImage = document.getElementById('barcodeImage');
+            
+            if (barcodeImageUrl) {
+                // Clear existing content
+                barcodeImage.innerHTML = '';
+                
+                // Create image element
+                const img = new Image();
+                img.src = barcodeImageUrl;
+                img.alt = 'باركود المدرسة';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'contain';
+                
+                // Check if image loads successfully
+                img.onload = function() {
+                    barcodeImage.appendChild(img);
+                    barcodeSection.style.display = 'block';
+                    console.log('تم تحميل الباركود بنجاح:', barcodeImageUrl);
+                };
+                
+                img.onerror = function() {
+                    console.error('فشل تحميل صورة الباركود:', barcodeImageUrl);
+                    
+                    // Show error placeholder
+                    barcodeImage.innerHTML = `
+                        <div style="text-align: center; padding: 20px; color: #666;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 40px; margin-bottom: 10px; color: #f59e0b;"></i>
+                            <p>لم يتم العثور على صورة الباركود</p>
+                            <button onclick="generateBarcode()" style="margin-top: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                <i class="fas fa-qrcode"></i> إنشاء باركود جديد
+                            </button>
+                        </div>
+                    `;
+                    barcodeSection.style.display = 'block';
+                };
+            } else {
+                console.log('لا يوجد باركود للمدرسة');
+                barcodeSection.style.display = 'none';
+            }
+        }
+
+        // Download barcode - Fixed version
+        async function downloadBarcode() {
+            const barcodeImg = document.querySelector('#barcodeImage img');
+            if (!barcodeImg) {
+                alert('لا يوجد باركود لتحميله');
+                return;
+            }
+            
+            try {
+                // Create a canvas to ensure proper image download
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                // Handle CORS if needed
+                img.crossOrigin = 'Anonymous';
+                
+                img.onload = function() {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Convert canvas to blob
+                    canvas.toBlob(function(blob) {
+                        const url = window.URL.createObjectURL(blob);
+                        
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `school-barcode-${Date.now()}.png`;
+                        a.style.display = 'none';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                        
+                        // Show success message
+                        alert('تم تحميل الباركود بنجاح!');
+                    }, 'image/png');
+                };
+                
+                img.onerror = function() {
+                    // Fallback method if canvas fails
+                    const a = document.createElement('a');
+                    a.href = barcodeImg.src;
+                    a.download = `school-barcode-${Date.now()}.png`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    alert('تم تحميل الباركود بنجاح!');
+                };
+                
+                img.src = barcodeImg.src;
+                
+            } catch (error) {
+                console.error('Error downloading barcode:', error);
+                
+                // Last fallback method
+                try {
+                    const a = document.createElement('a');
+                    a.href = barcodeImg.src;
+                    a.download = `school-barcode-${Date.now()}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    alert('تم تحميل الباركود بنجاح!');
+                } catch (fallbackError) {
+                    alert('حدث خطأ أثناء تحميل الباركود. الرجاء المحاولة مرة أخرى.');
+                }
+            }
+        }
+
+        // Print barcode
+        function printBarcode() {
+            const barcodeImg = document.querySelector('#barcodeImage img');
+            if (!barcodeImg) {
+                alert('لا يوجد باركود لطباعته');
+                return;
+            }
+            
+            const schoolName = document.getElementById('schoolName').textContent;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>طباعة باركود المدرسة</title>
+                    <style>
+                        * {
+                            margin: 0;
+                            padding: 0;
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-family: Arial, sans-serif;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            min-height: 100vh;
+                            background: #f5f5f5;
+                            padding: 20px;
+                        }
+                        .print-container {
+                            background: white;
+                            padding: 30px;
+                            border-radius: 15px;
+                            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+                            text-align: center;
+                            max-width: 400px;
+                            width: 100%;
+                        }
+                        .print-title {
+                            font-size: 24px;
+                            color: #333;
+                            margin-bottom: 20px;
+                            font-weight: bold;
+                        }
+                        .school-name {
+                            font-size: 18px;
+                            color: #667eea;
+                            margin-bottom: 15px;
+                            font-weight: 600;
+                        }
+                        .barcode-container {
+                            padding: 20px;
+                            background: white;
+                            border: 2px dashed #ddd;
+                            border-radius: 10px;
+                            margin: 20px 0;
+                        }
+                        .barcode-container img {
+                            max-width: 100%;
+                            height: auto;
+                        }
+                        .print-info {
+                            font-size: 12px;
+                            color: #666;
+                            margin-top: 15px;
+                            padding-top: 10px;
+                            border-top: 1px solid #eee;
+                        }
+                        @media print {
+                            body {
+                                background: white;
+                                padding: 0;
+                            }
+                            .print-container {
+                                box-shadow: none;
+                                padding: 0;
+                            }
+                            @page {
+                                margin: 20mm;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-container">
+                        <h1 class="print-title">باركود المدرسة</h1>
+                        <div class="school-name">${schoolName}</div>
+                        <div class="barcode-container">
+                            <img src="${barcodeImg.src}" alt="باركود المدرسة">
+                        </div>
+                        <div class="print-info">
+                            <p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</p>
+                            <p>يمكن مسح الباركود للوصول إلى معلومات المدرسة</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        // Share barcode
+        function shareBarcode() {
+            const barcodeImg = document.querySelector('#barcodeImage img');
+            if (!barcodeImg) {
+                alert('لا يوجد باركود للمشاركة');
+                return;
+            }
+            
+            const schoolName = document.getElementById('schoolName').textContent;
+            
+            // Check if Web Share API is supported
+            if (navigator.share) {
+                navigator.share({
+                    title: `باركود مدرسة ${schoolName}`,
+                    text: `باركود مدرسة ${schoolName} - يمكن مسحه للوصول إلى معلومات المدرسة`,
+                    url: window.location.href
+                }).then(() => {
+                    console.log('تمت المشاركة بنجاح');
+                }).catch(error => {
+                    console.log('حدث خطأ أثناء المشاركة:', error);
+                    copyBarcodeToClipboard();
+                });
+            } else {
+                // Fallback: copy to clipboard
+                copyBarcodeToClipboard();
+            }
+        }
+
+        // Copy barcode image URL to clipboard
+        function copyBarcodeToClipboard() {
+            const barcodeImg = document.querySelector('#barcodeImage img');
+            if (!barcodeImg) return;
+            
+            const textArea = document.createElement('textarea');
+            textArea.value = barcodeImg.src;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            alert('تم نسخ رابط الباركود إلى الحافظة');
+        }
+
+        // Generate new barcode (if API supports it)
+        async function generateBarcode() {
+            const auth = checkAuth();
+            if (!auth) return;
+            
+            if (confirm('هل تريد إنشاء باركود جديد للمدرسة؟')) {
+                try {
+                    const response = await fetch(`${API_URL}/schools/${auth.user.school_id}/generate-barcode`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${auth.token}`,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        alert('تم إنشاء باركود جديد بنجاح!');
+                        loadBarcode(result.barcode_image);
+                    } else {
+                        alert('لا يمكن إنشاء باركود جديد حالياً');
+                    }
+                } catch (error) {
+                    console.error('Error generating barcode:', error);
+                    alert('حدث خطأ أثناء إنشاء الباركود');
+                }
+            }
+        }
+
+       async function loadSchoolInfo() {
+    const auth = checkAuth();
+    if (!auth) return;
+
+    try {
+        const response = await fetch(`${API_URL}/schools/${auth.user.school_id}`, {
+            headers: {
+                'Authorization': `Bearer ${auth.token}`,
+                'Accept': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const school = await response.json();
+
+        // Update school info
+        document.getElementById('schoolName').textContent = school.name || 'المدرسة';
+        document.getElementById('schoolDescription').textContent = school.description || 'لا يوجد وصف';
+
+        // Helper function to safely get relationship data
+        const getRelationName = (relation) => {
+            return relation && relation.name ? relation.name : 'غير محدد';
+        };
+
+        // Update info grid - Added new fields
+        const infoGrid = document.getElementById('schoolInfoGrid');
+        infoGrid.innerHTML = `
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-map-marker-alt" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">العنوان</div>
+                    <div class="info-value">${school.address || 'غير محدد'}</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-phone" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">الهاتف</div>
+                    <div class="info-value">${formatPhone(school.phone)}</div>
+                </div>
+            </div>
+            <!-- NEW: Governorate -->
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-city" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">المحافظة</div>
+                    <div class="info-value">${getRelationName(school.governorate)}</div>
+                </div>
+            </div>
+            <!-- NEW: Educational Stage -->
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-chalkboard-user" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">المرحلة الدراسية</div>
+                    <div class="info-value">${getRelationName(school.educational_stage)}</div>
+                </div>
+            </div>
+            <!-- NEW: Stage Type -->
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-layer-group" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">نوع المرحلة</div>
+                    <div class="info-value">${getRelationName(school.stage_type)}</div>
+                </div>
+            </div>
+            <!-- NEW: School Type -->
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-building" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">نوع المدرسة</div>
+                    <div class="info-value">${getRelationName(school.type)}</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-venus-mars" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">جنس الطلاب</div>
+                    <div class="info-value">${getStudentGenderArabic(school.student_gender)}</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-money-bill-wave" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">رسوم التسجيل</div>
+                    <div class="info-value">${formatCurrency(school.registration_fee)}</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-wallet" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">القسط السنوي</div>
+                    <div class="info-value">${formatCurrency(school.tuition)}</div>
+                </div>
+            </div>
+            ${school.link_web ? `
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-globe" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">الموقع الإلكتروني</div>
+                    <div class="info-value">
+                        <a href="${school.link_web}" target="_blank">زيارة الموقع</a>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+            ${school.google_map ? `
+            <div class="info-item">
+                <div class="info-icon"><i class="fas fa-map-marked-alt" style="color: white;"></i></div>
+                <div class="info-content">
+                    <div class="info-label">موقع الخريطة</div>
+                    <div class="info-value">
+                        <a href="${school.google_map}" target="_blank">عرض على الخريطة</a>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        `;
+
+        // Load social links (remains the same)
+        const socialLinks = [];
+        if (school.facebook) {
+            socialLinks.push(`<a href="${school.facebook}" target="_blank" class="social-link"><i class="fab fa-facebook"></i> Facebook</a>`);
+        }
+        if (school.instagram) {
+            socialLinks.push(`<a href="${school.instagram}" target="_blank" class="social-link"><i class="fab fa-instagram"></i> Instagram</a>`);
+        }
+
+        if (socialLinks.length > 0) {
+            document.getElementById('socialSection').style.display = 'block';
+            document.getElementById('socialLinks').innerHTML = socialLinks.join('');
+        }
+
+        // Load barcode
+        if (school.barcode_image) {
+            console.log('باركود المدرسة:', school.barcode_image);
+            loadBarcode(school.barcode_image);
+        }
+
+    } catch (error) {
+        console.error('Error loading school info:', error);
+        document.getElementById('schoolInfoGrid').innerHTML = `
+            <div class="error-state">
+                <div style="font-size: 40px; margin-bottom: 10px;"><i class="fas fa-exclamation-triangle"></i></div>
+                <div style="font-weight: 600; margin-bottom: 5px;">حدث خطأ في تحميل معلومات المدرسة</div>
+                <div style="font-size: 14px;">${error.message}</div>
+            </div>
+        `;
+    }
+}
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserInfo();
+            loadSchoolInfo();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <title>Madrasty</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --panel-color: #FFF;
+            --text-color: #000;
+            --black-light-color: #707070;
+            --border-color: #e6e5e5;
+            --toggle-color: #DDD;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --tran-05: all 0.5s ease;
+            --tran-03: all 0.3s ease;
+        }
+
+        body { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        body.dark {
+            --panel-color: #242526;
+            --text-color: #CCC;
+            --black-light-color: #CCC;
+            --border-color: #4D4C4C;
+            --toggle-color: #FFF;
+            background: linear-gradient(135deg, #3A3B3C 0%, #242526 100%);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 12px; }
+
+        nav {
+            position: fixed; top: 0; left: 0; height: 100%; width: 250px;
+            padding: 10px 14px; background-color: var(--panel-color);
+            border-right: 1px solid var(--border-color); transition: var(--tran-05); z-index: 100;
+        }
+        nav.close { width: 73px; }
+        nav .logo-name { display: flex; align-items: center; }
+        nav .logo-image { display: flex; justify-content: center; min-width: 45px; }
+        nav .logo-image img { width: 40px; object-fit: cover; border-radius: 50%; }
+        nav .logo-name .logo_name { font-size: 22px; font-weight: 600; color: var(--text-color); margin-left: 14px; transition: var(--tran-05); }
+        nav.close .logo_name { opacity: 0; pointer-events: none; }
+        nav .menu-items { margin-top: 40px; height: calc(100% - 90px); display: flex; flex-direction: column; justify-content: space-between; }
+        .menu-items li { list-style: none; }
+        .menu-items li a { display: flex; align-items: center; height: 50px; text-decoration: none; position: relative; }
+        .nav-links li a:hover:before, .nav-links li a.active:before {
+            content: ""; position: absolute; left: -7px; height: 5px; width: 5px;
+            border-radius: 50%; background-color: var(--primary-color);
+        }
+        .menu-items li a i { font-size: 24px; min-width: 45px; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--black-light-color); }
+        .menu-items li a .link-name { font-size: 18px; font-weight: 400; color: var(--black-light-color); transition: var(--tran-05); }
+        nav.close li a .link-name { opacity: 0; pointer-events: none; }
+        .nav-links li a:hover i, .nav-links li a:hover .link-name,
+        .nav-links li a.active i, .nav-links li a.active .link-name { color: var(--primary-color); }
+        .menu-items .logout-mode { padding-top: 10px; border-top: 1px solid var(--border-color); }
+        .menu-items .mode { display: flex; align-items: center; white-space: nowrap; }
+        .menu-items .mode-toggle { position: absolute; right: 14px; height: 50px; min-width: 45px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .mode-toggle .switch { position: relative; display: inline-block; height: 22px; width: 40px; border-radius: 25px; background-color: var(--toggle-color); }
+        .switch:before { content: ""; position: absolute; left: 5px; top: 50%; transform: translateY(-50%); height: 15px; width: 15px; background-color: var(--panel-color); border-radius: 50%; transition: var(--tran-03); }
+        body.dark .switch:before { left: 20px; }
+
+        .dashboard { position: relative; left: 250px; background-color: var(--panel-color); min-height: 100vh; width: calc(100% - 250px); padding: 10px 14px; transition: var(--tran-05); }
+        nav.close ~ .dashboard { left: 73px; width: calc(100% - 73px); }
+        .dashboard .top { position: fixed; top: 0; left: 250px; display: flex; width: calc(100% - 250px); justify-content: space-between; align-items: center; padding: 10px 14px; background-color: var(--panel-color); transition: var(--tran-05); z-index: 10; border-bottom: 1px solid var(--border-color); }
+        nav.close ~ .dashboard .top { left: 73px; width: calc(100% - 73px); }
+        .dashboard .top .sidebar-toggle { font-size: 26px; color: var(--text-color); cursor: pointer; }
+        .dashboard .top .search-box { position: relative; height: 45px; max-width: 600px; width: 100%; margin: 0 30px; }
+        .top .search-box input { position: absolute; border: 1px solid var(--border-color); background-color: var(--panel-color); padding: 0 25px 0 50px; border-radius: 5px; height: 100%; width: 100%; color: var(--text-color); font-size: 15px; outline: none; }
+        .top .search-box i { position: absolute; left: 15px; font-size: 22px; z-index: 10; top: 50%; transform: translateY(-50%); color: var(--black-light-color); }
+        .dashboard .dash-content { padding-top: 70px; }
+        .dash-content .title { display: flex; align-items: center; margin: 30px 0 20px 0; }
+        .dash-content .title i { height: 35px; width: 35px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 6px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .dash-content .title .text { font-size: 24px; font-weight: 500; color: var(--text-color); margin-left: 10px; }
+
+        .boxes { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 30px; }
+        .box { display: flex; flex-direction: column; align-items: center; border-radius: 12px; width: 200px; padding: 20px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: var(--tran-05); box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+        .box:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(102,126,234,0.4); }
+        .box i { font-size: 35px; color: white; }
+        .box .text { font-size: 16px; font-weight: 500; color: white; margin-top: 8px; white-space: nowrap; }
+        .box .number { font-size: 40px; font-weight: 600; color: white; margin-top: 8px; }
+
+        .card { background: var(--panel-color); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border-color); margin-bottom: 40px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+        .card-header h3 { font-size: 16px; font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px; }
+        .card-header h3 i { color: var(--primary-color); font-size: 20px; }
+
+        .btn-add { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-add:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .btn-add i { font-size: 16px; }
+
+        /* Stage Items - same as stages.html */
+        .stage-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .stage-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-color);
+            background: var(--panel-color); transition: all 0.3s;
+        }
+        .stage-item:hover { border-color: var(--primary-color); box-shadow: 0 2px 8px rgba(102,126,234,0.15); }
+
+        .stage-info { display: flex; align-items: center; gap: 10px; }
+        .stage-info .stage-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .stage-info .stage-icon i { color: white; font-size: 18px; }
+        .stage-info .stage-name { font-size: 15px; font-weight: 500; color: var(--text-color); }
+        .stage-info .stage-sub { font-size: 12px; color: var(--black-light-color); margin-top: 2px; }
+
+        .actions-cell { display: flex; gap: 8px; }
+
+        .btn-edit-sm { padding: 6px 12px; background: var(--success-color); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 4px; }
+        .btn-edit-sm:hover { background: #059669; transform: translateY(-1px); }
+
+        .btn-delete-sm { padding: 6px 12px; background: var(--danger-color); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 4px; }
+        .btn-delete-sm:hover { background: #dc2626; transform: translateY(-1px); }
+
+        .empty-state { text-align: center; padding: 30px; color: var(--black-light-color); font-size: 14px; }
+        .empty-state i { font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.4; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); }
+        .modal-content { background-color: var(--panel-color); margin: 8% auto; padding: 30px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .modal-header h2 { font-size: 20px; color: var(--text-color); }
+        .close-btn { color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; line-height: 1; transition: color 0.3s; }
+        .close-btn:hover { color: var(--danger-color); }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-color); font-weight: 500; font-size: 14px; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: 8px; background: var(--panel-color); color: var(--text-color); font-size: 14px; transition: all 0.3s; }
+        .form-group input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(102,126,234,0.1); }
+        .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,0.4); }
+
+        .message { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-weight: 500; display: none; }
+        .message.success { background: #d1fae5; color: #065f46; }
+        .message.error { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 1000px) {
+            nav { width: 73px; } nav.close { width: 250px; }
+            nav ~ .dashboard { left: 73px; width: calc(100% - 73px); }
+            nav.close ~ .dashboard { left: 250px; width: calc(100% - 250px); }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo-name">
+            <div class="logo-image"><img src="../image/gg.jpg" alt="Logo"></div>
+            <span class="logo_name">Madrasty</span>
+        </div>
+        <div class="menu-items">
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="uil uil-estate"></i><span class="link-name">Users Management</span></a></li>
+                <li><a href="schools.html"><i class="uil uil-graduation-cap"></i><span class="link-name">Schools</span></a></li>
+                <li><a href="governorates.html"><i class="uil uil-map-marker"></i><span class="link-name">Governorates</span></a></li>
+                <li><a href="stages.html"><i class="uil uil-layer-group"></i><span class="link-name">Stages</span></a></li>
+                <li><a href="school-types.html"><i class="uil uil-tag-alt"></i><span class="link-name">School Types</span></a></li>
+                <li><a href="inspectors.html"><i class="uil uil-shield-check"></i><span class="link-name">Inspectors</span></a></li>
+                <li><a href="dashboard_posts.html"><i class="uil uil-files-landscapes"></i><span class="link-name">Posts</span></a></li>
+                <li><a href="ratings.html"><i class="uil uil-star"></i><span class="link-name">Ratings</span></a></li>
+                <li><a href="ratingss.html" class=""><i class="uil uil-star"></i><span class="link-name">Ratings_inspectors</span></a></li>
+                <li><a href="rating-criteria.html" class="active"><i class="uil uil-clipboard-alt"></i><span class="link-name">Rating Criteria</span></a></li>
+                <li><a href="dashboard_profile.html"><i class="uil uil-user-circle"></i><span class="link-name">Profiles</span></a></li>
+            </ul>
+            <ul class="logout-mode">
+                <li><a href="#" id="logoutBtn"><i class="uil uil-signout"></i><span class="link-name">Logout</span></a></li>
+                <li class="mode">
+                    <a href="#"><i class="uil uil-moon"></i><span class="link-name">Dark Mode</span></a>
+                    <div class="mode-toggle"><span class="switch"></span></div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="dashboard">
+        <div class="top">
+            <i class="uil uil-bars sidebar-toggle"></i>
+            <div class="search-box">
+                <i class="uil uil-search"></i>
+                <input type="text" id="searchInput" placeholder="Search criteria...">
+            </div>
+        </div>
+
+        <div class="dash-content">
+            <div class="title">
+                <i class="uil uil-clipboard-alt"></i>
+                <span class="text">Rating Criteria</span>
+            </div>
+
+            <div class="boxes">
+                <div class="box">
+                    <i class="uil uil-clipboard-alt"></i>
+                    <span class="text">Total Criteria</span>
+                    <span class="number" id="criteriaCount">0</span>
+                </div>
+            </div>
+
+            <div id="globalMessage" class="message"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="uil uil-clipboard-alt"></i> Criteria List</h3>
+                    <button class="btn-add" id="openAddCriteria">
+                        <i class="uil uil-plus"></i> Add Criterion
+                    </button>
+                </div>
+                <div class="stage-list" id="criteriaList">
+                    <div class="empty-state"><i class="uil uil-spinner"></i>Loading...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Rating Criterion</h2>
+                <span class="close-btn" data-close="addModal">&times;</span>
+            </div>
+            <div id="addMsg" class="message"></div>
+            <div class="form-group">
+                <label>Criterion Name</label>
+                <input type="text" id="addName" placeholder="e.g. Cleanliness, Discipline...">
+            </div>
+            <button class="btn-submit" id="submitAdd">Add Criterion</button>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Criterion</h2>
+                <span class="close-btn" data-close="editModal">&times;</span>
+            </div>
+            <div id="editMsg" class="message"></div>
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Criterion Name</label>
+                <input type="text" id="editName" placeholder="Criterion name">
+            </div>
+            <button class="btn-submit" id="submitEdit">Save Changes</button>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar & dark mode
+        const body = document.querySelector("body");
+        const modeToggle = body.querySelector(".mode-toggle");
+        const sidebar = body.querySelector("nav");
+        const sidebarToggle = body.querySelector(".sidebar-toggle");
+
+        if (localStorage.getItem("mode") === "dark") body.classList.add("dark");
+        if (localStorage.getItem("status") === "close") sidebar.classList.add("close");
+
+        modeToggle.addEventListener("click", () => {
+            body.classList.toggle("dark");
+            localStorage.setItem("mode", body.classList.contains("dark") ? "dark" : "light");
+        });
+        sidebarToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("close");
+            localStorage.setItem("status", sidebar.classList.contains("close") ? "close" : "open");
+        });
+
+        // Modals
+        function openModal(id) { document.getElementById(id).style.display = 'block'; }
+        function closeModalById(id) { document.getElementById(id).style.display = 'none'; }
+
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', () => closeModalById(btn.dataset.close));
+        });
+        window.addEventListener('click', (e) => {
+            ['addModal', 'editModal'].forEach(id => {
+                if (e.target === document.getElementById(id)) closeModalById(id);
+            });
+        });
+
+        // API
+        const API_URL = 'http://127.0.0.1:8000/api';
+        const TOKEN = localStorage.getItem('authToken');
+        let allCriteria = [];
+
+        function showMsg(msg, type, id) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = `message ${type}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        async function fetchCriteria() {
+            try {
+                const res = await fetch(`${API_URL}/rating-criteria`, {
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                allCriteria = data.criteria || [];
+                renderList(allCriteria);
+            } catch {
+                document.getElementById('criteriaList').innerHTML =
+                    '<div class="empty-state"><i class="uil uil-exclamation-triangle"></i>Failed to load</div>';
+            }
+        }
+
+        function renderList(list) {
+            document.getElementById('criteriaCount').textContent = list.length;
+            const el = document.getElementById('criteriaList');
+
+            if (!list.length) {
+                el.innerHTML = '<div class="empty-state"><i class="uil uil-clipboard-alt"></i>No criteria yet</div>';
+                return;
+            }
+
+            el.innerHTML = list.map((c, idx) => `
+                <div class="stage-item">
+                    <div class="stage-info">
+                        <div class="stage-icon"><i class="uil uil-clipboard-alt"></i></div>
+                        <div>
+                            <div class="stage-name">${c.name}</div>
+                            <div class="stage-sub">#${idx + 1}</div>
+                        </div>
+                    </div>
+                    <div class="actions-cell">
+                        <button class="btn-edit-sm" onclick="openEdit(${c.id}, '${c.name.replace(/'/g, "\\'")}')">
+                            <i class="uil uil-edit"></i> Edit
+                        </button>
+                        <button class="btn-delete-sm" onclick="deleteCriterion(${c.id})">
+                            <i class="uil uil-trash-alt"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            renderList(allCriteria.filter(c => c.name.toLowerCase().includes(q)));
+        });
+
+        // Open Add
+        document.getElementById('openAddCriteria').onclick = () => {
+            document.getElementById('addName').value = '';
+            openModal('addModal');
+        };
+
+        // Submit Add
+        document.getElementById('submitAdd').addEventListener('click', async () => {
+            const name = document.getElementById('addName').value.trim();
+            if (!name) { showMsg('Please enter a criterion name', 'error', 'addMsg'); return; }
+
+            try {
+                const res = await fetch(`${API_URL}/rating-criteria`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${TOKEN}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('Criterion added successfully!', 'success', 'addMsg');
+                    setTimeout(() => { closeModalById('addModal'); fetchCriteria(); }, 1500);
+                } else {
+                    const err = data.errors
+                        ? Object.values(data.errors).flat().join(' | ')
+                        : (data.message || 'Failed to add');
+                    showMsg(err, 'error', 'addMsg');
+                }
+            } catch { showMsg('Request failed', 'error', 'addMsg'); }
+        });
+
+        // Open Edit
+        function openEdit(id, name) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = name;
+            openModal('editModal');
+        }
+
+        // Submit Edit
+        document.getElementById('submitEdit').addEventListener('click', async () => {
+            const id = document.getElementById('editId').value;
+            const name = document.getElementById('editName').value.trim();
+            if (!name) { showMsg('Please enter a criterion name', 'error', 'editMsg'); return; }
+
+            try {
+                const res = await fetch(`${API_URL}/rating-criteria/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${TOKEN}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('Criterion updated successfully!', 'success', 'editMsg');
+                    setTimeout(() => { closeModalById('editModal'); fetchCriteria(); }, 1500);
+                } else {
+                    const err = data.errors
+                        ? Object.values(data.errors).flat().join(' | ')
+                        : (data.message || 'Failed to update');
+                    showMsg(err, 'error', 'editMsg');
+                }
+            } catch { showMsg('Request failed', 'error', 'editMsg'); }
+        });
+
+        // Delete
+        async function deleteCriterion(id) {
+            if (!confirm('Delete this criterion?')) return;
+            try {
+                const res = await fetch(`${API_URL}/rating-criteria/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${TOKEN}`, 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    showMsg('Criterion deleted successfully', 'success', 'globalMessage');
+                    fetchCriteria();
+                } else {
+                    const d = await res.json();
+                    showMsg(d.message || 'Failed to delete', 'error', 'globalMessage');
+                }
+            } catch { showMsg('Request failed', 'error', 'globalMessage'); }
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await fetch(`${API_URL}/logout`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${TOKEN}` }
+                });
+                localStorage.removeItem('authToken');
+                window.location.href = '/login';
+            } catch {}
+        });
+
+        // Init
+        if (TOKEN) {
+            fetchCriteria();
+        } else {
+            document.getElementById('criteriaList').innerHTML =
+                '<div class="empty-state"><i class="uil uil-lock"></i>Please login first</div>';
+        }
+    </script>
+</body>
+</html>
